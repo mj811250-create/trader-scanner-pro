@@ -50,7 +50,10 @@ def scan_equities(
     from .providers.alphavantage import AlphaVantageDailyProvider
     if not symbols:
         raise ValueError("at least one symbol is required")
-    source = provider or AlphaVantageDailyProvider()
+    try:
+        source = provider or AlphaVantageDailyProvider()
+    except MarketDataError as exc:
+        return ScanReport((), tuple(ScanFailure(symbol, str(exc)) for symbol in symbols))
     results: list[TechnicalAnalysis] = []
     failures: list[ScanFailure] = []
     for symbol in symbols:
