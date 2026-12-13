@@ -1,6 +1,6 @@
 # Trader Scanner Pro
 
-A free, read-only market scanner. The current runnable MVP scans Binance Spot crypto markets; US equities are not yet connected because a suitable no-cost data source with acceptable usage rights and reliability has not been approved.
+A free, read-only market scanner for Binance Spot crypto and US/global equities via Alpha Vantage daily end-of-day data. Crypto uses a public no-key endpoint; equities require an Alpha Vantage free API key and are subject to a 25-request daily quota.
 
 ## Quick start
 
@@ -11,10 +11,13 @@ PYTHONPATH=src python -m trader_scanner
 PYTHONPATH=src python -m trader_scanner --symbols BTCUSDT,ETHUSDT,SOLUSDT --interval 4h
 PYTHONPATH=src python -m trader_scanner --format json --output scan.json
 PYTHONPATH=src python -m trader_scanner --format csv --output scan.csv
+export ALPHAVANTAGE_API_KEY='your-key'
+PYTHONPATH=src python -m trader_scanner --market equities
+PYTHONPATH=src python -m trader_scanner.webapp
 PYTHONPATH=src python -m trader_scanner.webapp  # local dashboard at http://127.0.0.1:8765
 ```
 
-The default watchlist is BTCUSDT, ETHUSDT, SOLUSDT, XRPUSDT and BNBUSDT. Supported intervals include 1m through 1w (see CLI help). Requests are sequential to reduce unnecessary load.
+The default crypto watchlist is BTCUSDT, ETHUSDT, SOLUSDT, XRPUSDT and BNBUSDT. The equities watchlist is AAPL, MSFT, NVDA, AMZN and GOOGL. Equities use daily EOD bars only and require `ALPHAVANTAGE_API_KEY`. Supported intervals include 1m through 1w (see CLI help). Requests are sequential to reduce unnecessary load.
 
 ## Analysis
 - EMA20 and EMA50 trend structure.
@@ -37,7 +40,7 @@ See [Binance adapter notes](docs/BINANCE_MARKET_DATA.md) and [user guide](docs/U
 - No automated trading, leverage, or account access.
 - Risk sizing utilities are calculations only and are not personalized investment recommendations.
 - TradingView is a chart-viewing destination only; its pages/data are not scraped or used as machine inputs.
-- Historical simulation, news ingestion, push alerts, UI hosting, and the equities adapter remain future phases.
+- Historical simulation, news ingestion, push alerts, and cloud hosting remain future phases. The local mobile dashboard is included.
 
 ## Test offline
 ```bash
