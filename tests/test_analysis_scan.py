@@ -55,5 +55,17 @@ class ScanOrchestrationTests(unittest.TestCase):
         self.assertEqual(report.failures[0].symbol, "BAD")
 
 
+    def test_equity_scan_reports_missing_api_key_without_crashing(self):
+        from trader_scanner.scan import scan_equities
+        report = scan_equities(("AAPL", "MSFT"), provider=None) if False else None
+        # Supply an explicitly empty key by patching the provider constructor environment.
+        from unittest.mock import patch
+        with patch.dict("os.environ", {"ALPHAVANTAGE_API_KEY": ""}, clear=False):
+            report = scan_equities(("AAPL", "MSFT"))
+        self.assertEqual(len(report.results), 0)
+        self.assertEqual(len(report.failures), 2)
+        self.assertIn("ALPHAVANTAGE_API_KEY", report.failures[0].error)
+
+
 if __name__ == "__main__":
     unittest.main()
