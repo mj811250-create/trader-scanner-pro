@@ -48,3 +48,18 @@ PYTHONPATH=src python -m trader_scanner.webapp
 Open `http://127.0.0.1:8765` in a browser on the same device. The responsive dashboard exposes a local JSON scan endpoint at `/api/scan`. It binds to localhost by default and has no login because it is intended for local use only. Do not expose it directly to the public internet. If you deliberately bind to a LAN interface, do so only on a trusted private network and understand that the endpoint is unauthenticated.
 
 The dashboard does not store user data or run scans in the background. Click Scan market to request a new scan.
+
+
+## US equities data (optional)
+
+The equities adapter uses Alpha Vantage's official `TIME_SERIES_DAILY` endpoint. It is daily end-of-day data, not intraday or real-time data. The free API tier is limited to 25 requests per day, so a five-symbol scan can consume five requests. Create a free API key with Alpha Vantage and set it as an environment variable named `ALPHAVANTAGE_API_KEY`; do not paste it into source files or chat.
+
+Examples:
+
+```bash
+export ALPHAVANTAGE_API_KEY="your-key"
+PYTHONPATH=src python -m trader_scanner --market equities
+PYTHONPATH=src python -m trader_scanner --market equities --symbols AAPL,MSFT --format json
+```
+
+Alpha Vantage's free daily endpoint returns the latest 100 data points in compact mode. The adapter therefore requires at least 50 completed daily bars and marks the feed as delayed/not certified real-time. The free tier is suitable for personal testing; verify current provider terms and quotas before wider or commercial use.
