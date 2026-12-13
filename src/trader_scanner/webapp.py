@@ -36,6 +36,7 @@ footer{margin:20px 0;color:#9aa7c3;font-size:.82rem;line-height:1.5}
 <footer>Technical classifications are observations, not trade instructions or predictions. Market data may be delayed or stale. No exchange account access, API keys, order placement, or automated trading. This server binds to localhost by default.</footer>
 <script>
 const scanButton=document.getElementById('scan'), statusEl=document.getElementById('status');
+document.getElementById('market').addEventListener('change',()=>{const equity=document.getElementById('market').value==='equities';document.getElementById('symbols').value=equity?'AAPL,MSFT,NVDA,AMZN,GOOGL':'BTCUSDT,ETHUSDT,SOLUSDT,XRPUSDT,BNBUSDT';document.getElementById('interval').disabled=equity;});
 scanButton.addEventListener('click',async()=>{
  scanButton.disabled=true;statusEl.textContent='Scanning…';document.getElementById('errors').textContent='';
  try{
