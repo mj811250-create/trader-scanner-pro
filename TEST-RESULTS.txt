@@ -1,0 +1,15 @@
+test_ema (test_core.IndicatorTests.test_ema) ... ok
+test_invalid_period (test_core.IndicatorTests.test_invalid_period) ... ok
+test_rsi_all_gains (test_core.IndicatorTests.test_rsi_all_gains) ... ok
+test_sma (test_core.IndicatorTests.test_sma) ... ok
+test_crypto_has_lower_default_cap (test_core.RiskTests.test_crypto_has_lower_default_cap) ... ok
+test_equity_default_risk (test_core.RiskTests.test_equity_default_risk) ... ok
+test_rejects_over_cap (test_core.RiskTests.test_rejects_over_cap) ... ok
+test_insufficient_history (test_core.ScannerTests.test_insufficient_history) ... ok
+test_invalid_candle_ohlc (test_core.ScannerTests.test_invalid_candle_ohlc) ... ok
+test_scans_closed_candles_only (test_core.ScannerTests.test_scans_closed_candles_only) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.000s
+
+OK
