@@ -1,7 +1,10 @@
 """Local-only mobile dashboard for the read-only scanner."""
 from __future__ import annotations
 
+import base64
+import hmac
 import json
+import os
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -85,7 +88,23 @@ def make_handler():
             self.end_headers()
             self.wfile.write(body)
 
+        def _authorized(self) -> bool:
+            username = os.environ.get("DASHBOARD_USERNAME")
+            password = os.environ.get("DASHBOARD_PASSWORD")
+            if not username and not password:
+                return True  # Safe only while bound to localhost.
+            if not username or not password:
+                return False
+            expected = "Basic " + base64.b64encode(f"{username}:{password}".encode()).decode()
+            return hmac.compare_digest(self.headers.get("Authorization", ""), expected)
+
         def do_GET(self) -> None:
+            if not self._authorized():
+                self.send_response(401)
+                self.send_header("WWW-Authenticate", 'Basic realm="Trader Scanner Pro"')
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                return
             parsed = urlparse(self.path)
             if parsed.path == "/":
                 self._send(200, "text/html; charset=utf-8", PAGE.encode())
@@ -129,6 +148,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
         parser.error("port must be between 1 and 65535")
+    if args.host not in {"127.0.0.1", "localhost"} and not (os.environ.get("DASHBOARD_USERNAME") and os.environ.get("DASHBOARD_PASSWORD")):
+        parser.error("Non-local binding requires DASHBOARD_USERNAME and DASHBOARD_PASSWORD")
     server = ThreadingHTTPServer((args.host, args.port), make_handler())
     print(f"Dashboard available at http://{args.host}:{args.port} (Ctrl+C to stop)")
     try:
