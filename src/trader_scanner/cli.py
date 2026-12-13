@@ -8,16 +8,16 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
-from .scan import scan_crypto
+from .scan import scan_crypto, scan_equities
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="trader-scanner", description="Read-only crypto technical scanner")
-    parser.add_argument("--symbols", default="BTCUSDT,ETHUSDT,SOLUSDT,XRPUSDT,BNBUSDT",
-                        help="comma-separated Binance Spot symbols")
+    parser = argparse.ArgumentParser(prog="trader-scanner", description="Read-only market technical scanner")
+    parser.add_argument("--market", choices=["crypto", "equities"], default="crypto")
+    parser.add_argument("--symbols", default=None, help="comma-separated symbols")
     parser.add_argument("--interval", default="1h",
                         choices=["1m", "3m", "5m", "15m", "30m", "1h", "2h", "4h", "6h", "8h", "12h", "1d", "3d", "1w"])
-    parser.add_argument("--limit", type=int, default=250, help="candles to request (50..1000)")
+    parser.add_argument("--limit", type=int, default=250, help="crypto candles to request (50..1000)")
     parser.add_argument("--format", choices=["table", "json", "csv"], default="table")
     parser.add_argument("--output", help="optional output file; defaults to stdout")
     return parser
@@ -25,20 +25,23 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    symbols = tuple(dict.fromkeys(s.strip().upper() for s in args.symbols.split(",") if s.strip()))
+    defaults = "BTCUSDT,ETHUSDT,SOLUSDT,XRPUSDT,BNBUSDT" if args.market == "crypto" else "AAPL,MSFT,NVDA,AMZN,GOOGL"
+    symbols = tuple(dict.fromkeys(s.strip().upper() for s in (args.symbols or defaults).split(",") if s.strip()))
     if not symbols:
         print("No symbols supplied", file=sys.stderr)
         return 2
-    if not 50 <= args.limit <= 1000:
+    if args.market == "crypto" and not 50 <= args.limit <= 1000:
         print("--limit must be between 50 and 1000", file=sys.stderr)
         return 2
-    report = scan_crypto(symbols, interval=args.interval, limit=args.limit)
+    if args.market == "equities" and args.interval != "1h":
+        print("Equities currently use daily end-of-day candles; --interval is ignored.", file=sys.stderr)
+    report = scan_crypto(symbols, interval=args.interval, limit=args.limit) if args.market == "crypto" else scan_equities(symbols)
     if args.format == "json":
-        payload = {
+        rendered = json.dumps({
+            "market": args.market,
             "results": [item.to_dict() for item in report.results],
             "failures": [asdict(item) for item in report.failures],
-        }
-        rendered = json.dumps(payload, indent=2)
+        }, indent=2)
     elif args.format == "csv":
         import io
         buffer = io.StringIO()
