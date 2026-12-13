@@ -24,7 +24,7 @@ class AlphaVantageTests(unittest.TestCase):
         start = datetime(2026, 1, 1)
         for i in range(55):
             day = (start + timedelta(days=i)).strftime("%Y-%m-%d")
-            series[day] = {"1. open":"100","2. high":"105","3. low":"99",
+            series[day] = {"1. open":"100","2. high":str(200+i),"3. low":"99",
                            "4. close":str(100+i),"5. volume":"1234"}
         provider = AlphaVantageDailyProvider(api_key="test-key",
             opener=lambda *a, **k: FakeResponse({"Time Series (Daily)":series}))
