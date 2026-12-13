@@ -35,3 +35,16 @@ No exchange keys, account endpoints, balances, broker connections, order placeme
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 Tests use deterministic fixtures and mocked providers; they do not call the network.
+
+
+## Local dashboard
+
+Start from the repository root:
+
+```bash
+PYTHONPATH=src python -m trader_scanner.webapp
+```
+
+Open `http://127.0.0.1:8765` in a browser on the same device. The responsive dashboard exposes a local JSON scan endpoint at `/api/scan`. It binds to localhost by default and has no login because it is intended for local use only. Do not expose it directly to the public internet. If you deliberately bind to a LAN interface, do so only on a trusted private network and understand that the endpoint is unauthenticated.
+
+The dashboard does not store user data or run scans in the background. Click Scan market to request a new scan.
