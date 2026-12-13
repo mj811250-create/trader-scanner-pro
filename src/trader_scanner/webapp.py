@@ -6,7 +6,7 @@ import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from .scan import scan_crypto
+from .scan import scan_crypto, scan_equities
 
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -17,7 +17,7 @@ PAGE = """<!doctype html>
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 h1{font-size:1.45rem;margin:8px 0}.muted{color:#9aa7c3;font-size:.9rem}
 .panel{background:#151d32;border:1px solid #283553;border-radius:14px;padding:16px;margin:16px 0}
-.controls{display:grid;grid-template-columns:1fr 130px auto;gap:10px}
+.controls{display:grid;grid-template-columns:160px 1fr 130px auto;gap:10px}
 input,select,button{min-height:44px;border-radius:9px;border:1px solid #3b4b6b;background:#0d1528;color:#fff;padding:9px;font:inherit}
 button{background:#5268d8;border:0;font-weight:650;cursor:pointer}
 button:disabled{opacity:.5}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:720px}
@@ -29,7 +29,7 @@ footer{margin:20px 0;color:#9aa7c3;font-size:.82rem;line-height:1.5}
 </style></head><body>
 <header><div><h1>Trader Scanner Pro</h1><div class="muted">Read-only market scanner · Binance Spot</div></div><span class="pill" id="status">Ready</span></header>
 <section class="panel"><div class="controls">
-<input id="symbols" aria-label="Symbols" value="BTCUSDT,ETHUSDT,SOLUSDT,XRPUSDT,BNBUSDT">
+<select id="market" aria-label="Market"><option value="crypto">Crypto</option><option value="equities">US Equities (daily)</option></select><input id="symbols" aria-label="Symbols" value="BTCUSDT,ETHUSDT,SOLUSDT,XRPUSDT,BNBUSDT">
 <select id="interval" aria-label="Timeframe"><option>15m</option><option selected>1h</option><option>4h</option><option>1d</option></select>
 <button id="scan">Scan market</button></div><p class="muted">Enter comma-separated symbols. Scans are sequential and use completed candles only.</p></section>
 <section class="panel"><div class="tablewrap"><table><thead><tr><th>Symbol</th><th>Price</th><th>EMA20</th><th>EMA50</th><th>RSI14</th><th>Trend</th><th>Score</th><th>Observation</th></tr></thead><tbody id="rows"><tr><td colspan="8" class="muted">Press Scan market to begin.</td></tr></tbody></table></div><p id="errors" class="error"></p><p id="meta" class="muted"></p></section>
@@ -39,7 +39,7 @@ const scanButton=document.getElementById('scan'), statusEl=document.getElementBy
 scanButton.addEventListener('click',async()=>{
  scanButton.disabled=true;statusEl.textContent='Scanning…';document.getElementById('errors').textContent='';
  try{
-  const q=new URLSearchParams({symbols:document.getElementById('symbols').value,interval:document.getElementById('interval').value});
+  const market=document.getElementById('market').value;const q=new URLSearchParams({market,symbols:document.getElementById('symbols').value,interval:document.getElementById('interval').value});
   const response=await fetch('/api/scan?'+q.toString());const payload=await response.json();
   if(!response.ok)throw new Error(payload.error||'Scan failed');
   const tbody=document.getElementById('rows');tbody.replaceChildren();
@@ -96,8 +96,12 @@ def make_handler():
                 self._send(404, "application/json", b'{"error":"not found"}')
                 return
             try:
+                params = parse_qs(parsed.query)
+                market = params.get("market", ["crypto"])[0]
                 symbols, interval = _validate_query(parsed.query)
-                report = scan_crypto(symbols, interval=interval, limit=250)
+                if market not in {"crypto", "equities"}:
+                    raise ValueError("Unsupported market")
+                report = scan_equities(symbols) if market == "equities" else scan_crypto(symbols, interval=interval, limit=250)
                 body = {
                     "fetched_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
                     "results": [item.to_dict() for item in report.results],
