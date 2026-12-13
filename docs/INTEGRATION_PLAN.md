@@ -3,6 +3,22 @@
 ## Scope
 Build a free scanner for US equities and crypto, with a read-only market-data path and paper trading only in the first release.
 
+## TradingView integration boundary
+TradingView is approved as a visual chart/reference destination only, not as the scanner's machine-readable market-data provider.
+
+- Add symbol-specific TradingView chart links or permitted embedded widgets for human inspection.
+- Do not scrape TradingView pages, call undocumented endpoints, extract chart values, or treat TradingView alerts/webhooks as machine inputs to scanner logic.
+- Do not use TradingView content for automated signals, algorithmic decisions, risk calculations, backtests, or order generation.
+- TradingView states it does not provide a general public API for retrieving its market data or indicator values. Its charting libraries require a separately supplied datafeed.
+- Obtain OHLCV, quotes, and other machine-readable inputs from exchanges or market-data vendors whose API terms explicitly permit this application's intended use. Keep provider adapters separate from chart display.
+- Show source, retrieval timestamp, exchange, timeframe, and delayed/stale status beside every data-derived result.
+- Recheck TradingView and provider licensing before any public/commercial deployment.
+
+Official references:
+- TradingView API/data FAQ: https://www.tradingview.com/support/solutions/43000474413-i-need-access-to-your-api-in-order-to-get-data-or-indicator-values/
+- TradingView Terms and policies: https://www.tradingview.com/policies/
+- TradingView charting datafeed documentation: https://www.tradingview.com/charting-library-docs/latest/connecting_data/
+
 ## Planned modules
 - Scanner, entry confirmation, exit planning, alerts, and historical simulation.
 - Asset-aware budget and risk management.
@@ -27,3 +43,4 @@ The upstream package is primarily designed around US equities. Do not assume its
 - Risk sizing rejects invalid prices and fractions above the asset-class cap.
 - No broker credentials or live-order code exists in the initial release.
 - Provider errors and stale data are visible rather than silently hidden.
+- TradingView is display-only; all scanner calculations use a separately licensed provider feed.
