@@ -4,10 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "trader-scanner-pro"
-version = "0.1.0"
-description = "Read-only equities and crypto scanner core"
+version = "0.2.0"
+description = "Free read-only crypto market scanner with offline tests"
 requires-python = ">=3.11"
 dependencies = []
+
+[project.scripts]
+trader-scanner = "trader_scanner.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
