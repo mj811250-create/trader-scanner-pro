@@ -11,6 +11,7 @@ PYTHONPATH=src python -m trader_scanner
 PYTHONPATH=src python -m trader_scanner --symbols BTCUSDT,ETHUSDT,SOLUSDT --interval 4h
 PYTHONPATH=src python -m trader_scanner --format json --output scan.json
 PYTHONPATH=src python -m trader_scanner --format csv --output scan.csv
+PYTHONPATH=src python -m trader_scanner.webapp  # local dashboard at http://127.0.0.1:8765
 ```
 
 The default watchlist is BTCUSDT, ETHUSDT, SOLUSDT, XRPUSDT and BNBUSDT. Supported intervals include 1m through 1w (see CLI help). Requests are sequential to reduce unnecessary load.
