@@ -39,3 +39,25 @@ def scan_crypto(
             failures.append(ScanFailure(symbol=symbol, error=str(exc)))
     results.sort(key=lambda item: (item.score, item.symbol), reverse=True)
     return ScanReport(tuple(results), tuple(failures))
+
+
+def scan_equities(
+    symbols: tuple[str, ...] = ("AAPL", "MSFT", "NVDA", "AMZN", "GOOGL"),
+    *,
+    provider=None,
+) -> ScanReport:
+    """Scan daily equity candles using Alpha Vantage's free EOD endpoint."""
+    from .providers.alphavantage import AlphaVantageDailyProvider
+    if not symbols:
+        raise ValueError("at least one symbol is required")
+    source = provider or AlphaVantageDailyProvider()
+    results: list[TechnicalAnalysis] = []
+    failures: list[ScanFailure] = []
+    for symbol in symbols:
+        try:
+            snapshot = source.fetch_daily(symbol, limit=100)
+            results.append(analyze_snapshot(snapshot))
+        except (ValueError, MarketDataError) as exc:
+            failures.append(ScanFailure(symbol=symbol, error=str(exc)))
+    results.sort(key=lambda item: (item.score, item.symbol), reverse=True)
+    return ScanReport(tuple(results), tuple(failures))
